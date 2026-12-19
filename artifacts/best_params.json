@@ -1,0 +1,9 @@
+{
+  "algorithm": "SVC_rbf",
+  "params": {
+    "C": 10,
+    "class_weight": null,
+    "gamma": 0.01
+  },
+  "random_state": 42
+}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Departmental Modules{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Departmental Modules
+  </h1>
+</div>
+
+<!-- ══ STEP 1: Curriculum Requirements ══════════════════════ -->
+<div class="card card-brand">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Step 1 &mdash; Set Curriculum Requirements
+    <span class="badge b-PREDICTED" style="">Required before predictions can run</span>
+  </div>
+  <div class="notice">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>
+      A curriculum requirement defines how many modules and total credits a student must be enrolled in for a given programme, level, and academic year.
+      <strong>Without this record the ML prediction is blocked</strong> with the error "No approved curriculum is defined for this programme/level/year."
+      The HoD is responsible for creating this.
+    </span>
+  </div>
+
+  <form method="post">
+    {{ mac.csrf() }}
+    <input type="hidden" name="_action" value="curriculum">
+    <div class="form-row">
+      <div>
+        <label for="cp">Programme</label>
+        <input id="cp" name="curr_programme" list="progs2" required placeholder="e.g. Information Technology">
+        <datalist id="progs2">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist>
+      </div>
+      <div>
+        <label for="cl">Level</label>
+        <select id="cl" name="curr_level">
+          <option>5</option><option selected>6</option><option>7</option>
+        </select>
+      </div>
+      <div>
+        <label for="cy">Academic Year</label>
+        <input id="cy" name="curr_year" value="{{ year }}" required pattern="\d{4}/\d{4}">
+      </div>
+      <div>
+        <label for="cn">Required Modules</label>
+        <input id="cn" name="curr_module_count" type="number" min="1" max="30" value="10" required>
+      </div>
+      <div>
+        <label for="cc">Required Credits</label>
+        <input id="cc" name="curr_credits" type="number" min="1" max="500" value="120" required>
+      </div>
+    </div>
+    <div class="mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>
+        Save Curriculum Requirement
+      </button>
+    </div>
+  </form>
+
+  {% if curricula %}
+  <div class="mt-md">
+    <div class="card-title fs-sm">Existing curriculum requirements</div>
+    <table>
+      <thead><tr><th>Programme</th><th>Level</th><th>Year</th><th>Modules</th><th>Credits</th></tr></thead>
+      <tbody>
+        {% for c in curricula %}
+        <tr>
+          <td>{{ c.programme }}</td>
+          <td><span class="badge b-CONFIRMED">Level {{ c.level }}</span></td>
+          <td class="muted">{{ c.academic_year }}</td>
+          <td><span class="badge b-ok">{{ c.required_module_count }}</span></td>
+          <td><span class="badge b-ok">{{ c.required_credits }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ══ STEP 2: Create Module ════════════════════════════════ -->
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Step 2 &mdash; Create Module &amp; Assign Lecturer
+  </div>
+  <form method="post">
+    {{ mac.csrf() }}
+    <input type="hidden" name="_action" value="module">
+    <div class="form-row">
+      <div><label for="c">Module Code</label><input id="c" name="code" required placeholder="ITLDB701" pattern="[A-Za-z]{5}\d{3}"></div>
+      <div><label for="t">Title</label><input id="t" name="title" required placeholder="Module title"></div>
+      <div><label for="cr">Credits</label><input id="cr" name="credits" type="number" min="1" max="30" value="12" required></div>
+      <div>
+        <label for="lv">Level</label>
+        <select id="lv" name="level"><option>5</option><option selected>6</option><option>7</option></select>
+      </div>
+      <div><label for="ay">Academic Year</label><input id="ay" name="academic_year" value="{{ year }}" required pattern="\d{4}/\d{4}"></div>
+      <div>
+        <label for="pg">Programme</label>
+        <input id="pg" name="programme" list="progs" required placeholder="e.g. Information Technology">
+        <datalist id="progs">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist>
+      </div>
+      <div>
+        <label for="lc">Assign Lecturer</label>
+        <select id="lc" name="lecturer_id">{% for l in lecturers %}<option value="{{ l.id }}">{{ l.full_name }}</option>{% endfor %}</select>
+      </div>
+      <div>
+        <label for="co">Core / Compulsory</label>
+        <select id="co" name="is_core"><option value="1">Yes &mdash; core module</option><option value="">No &mdash; elective</option></select>
+      </div>
+    </div>
+    <div class="mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Module
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ══ All Modules ══════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg>
+    All Modules
+  </div>
+  <table>
+    <thead><tr><th>Code</th><th>Title</th><th>Cr</th><th>L</th><th>Year</th><th>Programme</th><th>Core</th><th>Lecturer</th></tr></thead>
+    <tbody>
+      {% for x in mods %}
+      <tr>
+        <td class="fw-semi">{{ x.code }}</td>
+        <td>{{ x.title }}</td>
+        <td>{{ x.credits }}</td><td>{{ x.level }}</td>
+        <td class="muted">{{ x.academic_year }}</td>
+        <td class="muted">{{ x.programme }}</td>
+        <td>{% if x.is_core %}<span class="badge b-ok">Yes</span>{% else %}<span class="muted">No</span>{% endif %}</td>
+        <td>
+          <form class="inline" method="post" action="{{ url_for('hod.assign', mid=x.id) }}">
+            {{ mac.csrf() }}
+            <select name="lecturer_id" aria-label="Lecturer for {{ x.code }}" class="sel-inline">
+              {% for l in lecturers %}<option value="{{ l.id }}" {% if l.id == x.lecturer_id %}selected{% endif %}>{{ l.full_name }}</option>{% endfor %}
+            </select>
+            <button class="btn secondary sm" type="submit">Assign</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="c-brand"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    User Management
+  </h1>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+    Create Staff User
+  </div>
+  <form method="post">
+    {{ mac.csrf() }}
+    <div class="form-row">
+      <div><label for="u">Username</label><input id="u" name="username" required pattern="[A-Za-z0-9._-]{3,50}" placeholder="e.g. john.doe"></div>
+      <div><label for="fn">Full Name</label><input id="fn" name="full_name" required placeholder="Full legal name"></div>
+      <div><label for="em">Email</label><input id="em" name="email" type="email" placeholder="user@rp.ac.rw"></div>
+      <div>
+        <label for="ro">Role</label>
+        <select id="ro" name="role">{% for r in staff_roles %}<option>{{ r }}</option>{% endfor %}</select>
+      </div>
+      <div>
+        <label for="dp">Department <span class="muted">(Lecturer / HoD)</span></label>
+        <select id="dp" name="department_id">
+          <option value="">— None —</option>
+          {% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label for="pw">Initial Password</label><input id="pw" name="password" type="password" required minlength="10" placeholder="Min 10 chars"></div>
+    </div>
+    <div class="d-flex align-center gap-md mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create User
+      </button>
+      <span class="muted">Students are created by the Registrar alongside the student record.</span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div><label for="q">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Username or full name"></div>
+      <div>
+        <label for="rf">Role</label>
+        <select id="rf" name="role">
+          <option value="">All roles</option>
+          {% for r in staff_roles + ['STUDENT'] %}<option {% if r == role_f %}selected{% endif %}>{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Filter
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Accounts ({{ page.total }})
+  </div>
+  <table>
+    <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in page.rows %}
+      <tr>
+        <td class="fw-semi">{{ u.username }}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{{ mac.badge(u.role) }}</td>
+        <td class="muted">{{ u.dept or '—' }}</td>
+        <td>
+          {% if u.is_active %}<span class="badge b-ok">● Active</span>
+          {% else %}<span class="badge b-blocked">● Inactive</span>{% endif %}
+        </td>
+        <td>
+          <div class="actions-cell">
+            <form class="inline" method="post" action="{{ url_for('admin.toggle_user', uid=u.id) }}" data-confirm="Change active state of {{ u.username }}?">
+              {{ mac.csrf() }}
+              <button class="btn sm {% if u.is_active %}danger{% else %}ok{% endif %}" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+            </form>
+            {% if u.role != 'STUDENT' %}
+            <form class="inline" method="post" action="{{ url_for('admin.assign_role', uid=u.id) }}">
+              {{ mac.csrf() }}
+              <select name="role" aria-label="New role for {{ u.username }}" class="fs-sm sel-inline">
+                {% for r in staff_roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}
+              </select>
+              <select name="department_id" aria-label="Department" class="fs-sm sel-inline">
+                <option value="">— Dept —</option>
+                {% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+              </select>
+              <button class="btn secondary sm" type="submit">Set Role</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ mac.pager(page) }}
+</div>
+
+{% endblock %}

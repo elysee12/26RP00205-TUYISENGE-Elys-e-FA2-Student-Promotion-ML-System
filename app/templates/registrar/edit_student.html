@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Edit Student &middot; {{ st.student_code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Edit Student &middot; <span class="c-brand">{{ st.student_code }}</span>
+  </h1>
+  <a class="btn secondary" href="{{ url_for('registrar.students') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </a>
+</div>
+
+<!-- Show what modules are available so registrar can pick the right level -->
+{% if avail %}
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Available modules in the system ({{ year }})
+  </div>
+  <p class="muted">Make sure the student's programme and level match one of these rows — otherwise they will have no modules.</p>
+  <table>
+    <thead><tr><th>Programme</th><th>Level</th><th>Modules available</th></tr></thead>
+    <tbody>
+      {% for a in avail %}
+      <tr>
+        <td>{{ a.programme }}</td>
+        <td><span class="badge b-CONFIRMED">Level {{ a.level }}</span></td>
+        <td><span class="badge b-ok">{{ a.n_modules }} modules</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="flash warning">No modules have been created yet. The HoD must create modules before students can be enrolled.</div>
+{% endif %}
+
+<!-- Edit form -->
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Correct student profile
+  </div>
+  <div class="notice">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+    <span>Changing programme, level, or department will <strong>remove enrollments that no longer match</strong> and <strong>re-enroll</strong> the student in all matching modules. Any existing predictions will be marked <strong>STALE</strong>.</span>
+  </div>
+  <form method="post">
+    {{ mac.csrf() }}
+    <div class="form-row">
+      <div>
+        <label>Student Code <span class="muted">(cannot change)</span></label>
+        <input type="text" value="{{ st.student_code }}" disabled class="input-readonly">
+      </div>
+      <div>
+        <label for="pg">Programme</label>
+        <input id="pg" name="programme" list="progs" required value="{{ st.programme }}">
+        <datalist id="progs">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist>
+      </div>
+      <div>
+        <label for="lv">Level</label>
+        <select id="lv" name="level">
+          <option value="5" {% if st.level == 5 %}selected{% endif %}>5</option>
+          <option value="6" {% if st.level == 6 %}selected{% endif %}>6</option>
+          <option value="7" {% if st.level == 7 %}selected{% endif %}>7</option>
+        </select>
+      </div>
+      <div>
+        <label for="dp">Department</label>
+        <select id="dp" name="department_id">
+          {% for d in depts %}
+            <option value="{{ d.id }}" {% if d.id == st.department_id %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="btn-group mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Save &amp; Re-enroll
+      </button>
+      <a class="btn secondary" href="{{ url_for('registrar.students') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

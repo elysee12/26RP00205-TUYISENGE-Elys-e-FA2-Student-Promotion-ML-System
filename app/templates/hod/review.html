@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Verify Marks &middot; {{ m.code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Verify Marks &middot; {{ m.code }} &ndash; {{ m.title }}
+  </h1>
+  <a class="btn secondary" href="{{ url_for('hod.dashboard') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </a>
+</div>
+<p class="muted">Lecturer: <strong>{{ m.lecturer }}</strong>. Verify against the official mark sheets, then forward to both Registrar and Administrator &mdash; or return with a reason.</p>
+<div class="notice">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <span>Select the rows you want to act on. <strong>Forward</strong> sends verified marks to Registrar and Admin. <strong>Return</strong> sends marks back to the lecturer with your note.</span>
+</div>
+<form method="post" action="{{ url_for('hod.decide', mid=m.id) }}" class="card">
+  {{ mac.csrf() }}
+  <table>
+    <thead>
+      <tr>
+        <th class="th-check"><input type="checkbox" data-select-all="input.pick" aria-label="Select all"></th>
+        <th>Student</th><th>Status</th><th>CAT /40</th><th>SA /60</th><th>Final /100</th><th>Return Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><input class="pick" type="checkbox" name="result_id" value="{{ r.result_id }}" aria-label="Select {{ r.student_code }}"></td>
+        <td class="fw-semi">{{ r.student_code }}</td>
+        <td>{{ mac.badge(r.status) }}</td>
+        <td>{{ r.cat_mark }}</td><td>{{ r.sa_mark }}</td>
+        <td class="fw-semi">{{ r.final_mark }}</td>
+        <td class="err-text">{{ r.return_reason or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-state">No marks entered yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="mt-md">
+    <label for="note">Evidence / reason <span class="muted">(mandatory when returning)</span></label>
+    <textarea id="note" name="note" rows="2" placeholder="e.g. Verified against mark sheet dated 2026-06-15"></textarea>
+  </div>
+  <div class="mt-sm">
+    <label class="label-inline">
+      <input type="checkbox" name="verified" value="1" class="check">
+      I have verified the selected marks against the official mark sheets
+    </label>
+  </div>
+  <div class="btn-group mt-md">
+    <button class="btn ok" name="action" value="forward" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Forward to Registrar &amp; Administrator
+    </button>
+    <button class="btn danger" name="action" value="return" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg>
+      Return to Lecturer
+    </button>
+  </div>
+</form>
+{% endblock %}

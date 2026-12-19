@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} &middot; {{ title }}{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1 class="error-title">{{ title }}</h1>
+  <p class="muted">{{ msg }}</p>
+  <div class="error-actions">
+    <a class="btn" href="{{ url_for('index') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Go to Dashboard
+    </a>
+    <button class="btn secondary" onclick="history.back()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Go Back
+    </button>
+  </div>
+</div>
+{% endblock %}

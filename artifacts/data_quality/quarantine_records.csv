@@ -1,0 +1,64 @@
+source_table,raw_id,student_id,reason,detail
+student_year_raw,10,26RP00010,decision recorded before last module assessment,2026-07-23
+student_year_raw,12,26RP00012,contradictory record: registered_modules must be greater than 0; passed_modules + failed_modules does not equal registered_modules,
+student_year_raw,13,26RP00013,contradictory record: failed_modules must be a non-negative whole number (got -2.0); core_modules_failed exceeds failed_modules; earned_credits is inconsistent with passed_modules x credits per module,
+student_year_raw,14,26RP00014,contradictory record: earned_credits exceeds registered_credits; earned_credits is inconsistent with passed_modules x credits per module,
+student_year_raw,15,26RP00015,unusable registered_credits (invalid_text) - cannot be defensibly repaired,12O
+student_year_raw,22,26RP00022,decision recorded before the academic year began / before final assessments (temporal contradiction),2025-01-01
+student_year_raw,38,26RP00038,target label missing - excluded from supervised learning (not invented),UNKNOWN
+student_year_raw,47,26RP00047,contradictory record: previous_repeats must be a non-negative whole number (got -1.0),
+student_year_raw,48,26RP00048,unusable previous_repeats (missing) - cannot be defensibly repaired,none
+student_year_raw,49,26RP00049,unusable reassessment_modules (invalid_text) - cannot be defensibly repaired,twice
+student_year_raw,52,,missing/malformed student id (missing),nan
+student_year_raw,53,,missing/malformed student id (missing),
+student_year_raw,54,,missing/malformed student id (malformed),26RPABC03
+student_year_raw,34,26RP00034,contradictory promotion label vs. academic evidence (credit completion / failures),label=PROMOTED failed=4.0 earned=72.0
+student_year_raw,68,26RP00068,contradictory promotion label vs. academic evidence (credit completion / failures),label=REPEAT failed=0.0 earned=120.0
+module_result_raw,20,,missing/malformed student id (malformed),UNKNOWN-ID
+module_result_raw,21,,missing/malformed student id (missing),nan
+module_result_raw,23,26RP00008,invalid attempt_number,0
+module_result_raw,28,26RP00010,missing/invalid module_code,
+module_result_raw,29,26RP00010,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,30,26RP00010,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,34,26RP00012,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,35,26RP00012,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,36,26RP00012,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,37,26RP00013,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,38,26RP00013,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,39,26RP00013,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,40,26RP00014,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,41,26RP00014,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,42,26RP00014,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,43,26RP00015,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,44,26RP00015,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,45,26RP00015,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,64,26RP00022,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,65,26RP00022,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,66,26RP00022,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,100,26RP00034,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,101,26RP00034,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,102,26RP00034,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,112,26RP00038,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,113,26RP00038,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,114,26RP00038,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,139,26RP00047,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,140,26RP00047,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,141,26RP00047,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,142,26RP00048,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,143,26RP00048,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,144,26RP00048,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,145,26RP00049,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,146,26RP00049,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,147,26RP00049,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,154,26RP00052,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,155,26RP00052,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,156,26RP00052,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,157,26RP00053,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,158,26RP00053,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,159,26RP00053,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,160,26RP00054,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,161,26RP00054,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,162,26RP00054,orphan module record - no matching clean student-year record,ITLDB701
+module_result_raw,202,26RP00068,orphan module record - no matching clean student-year record,ITLML801
+module_result_raw,203,26RP00068,orphan module record - no matching clean student-year record,ITLMA701
+module_result_raw,204,26RP00068,orphan module record - no matching clean student-year record,ITLDB701

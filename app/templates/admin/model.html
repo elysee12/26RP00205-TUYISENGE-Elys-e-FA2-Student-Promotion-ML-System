@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}ML Model Status{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    ML Model Status &amp; Monitoring
+  </h1>
+</div>
+{% if error %}
+<div class="flash error"><strong>Model NOT loaded.</strong> {{ error }} Run <code>python scripts/export_model.py</code> then restart.</div>
+{% endif %}
+{% if bundle %}
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+    Loaded Model
+    <span class="badge b-ok">&#9679; Active</span>
+  </div>
+  <table>
+    <tbody>
+      <tr><th class="th-label">Version</th><td class="fw-semi">{{ bundle.metadata.model_version }}</td></tr>
+      <tr><th class="th-label">Algorithm</th><td>{{ bundle.metadata.algorithm }}</td></tr>
+      <tr><th class="th-label">Evaluation date</th><td>{{ bundle.metadata.evaluation_date }}</td></tr>
+      <tr><th class="th-label">Hold-out metrics</th>
+        <td>
+          <span class="badge b-ok">macro-F1 {{ '%.3f'|format(bundle.metadata.test_metrics.macro_f1) }}</span>&nbsp;
+          <span class="badge b-CONFIRMED">bal.acc {{ '%.3f'|format(bundle.metadata.test_metrics.balanced_accuracy) }}</span>&nbsp;
+          <span class="badge b-DRAFT">accuracy {{ '%.3f'|format(bundle.metadata.test_metrics.accuracy) }}</span>&nbsp;
+          n={{ bundle.metadata.test_metrics.n_test }}
+        </td>
+      </tr>
+      <tr><th class="th-label">SHA-256</th><td><code class="code-break">{{ bundle.metadata.artifact_sha256 }}</code></td></tr>
+      <tr><th class="th-label">Features</th><td class="muted fs-sm">{{ bundle.metadata.feature_schema|join(', ') }}</td></tr>
+    </tbody>
+  </table>
+  <div class="notice mt-md">{{ bundle.metadata.disclaimer }} {{ bundle.metadata.score_semantics }}</div>
+</div>
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Drift Monitoring <span class="muted fw-normal fs-sm">(live inputs vs training data)</span>
+  </div>
+  {% if not drift %}
+    <p class="muted">No training statistics available in metadata.</p>
+  {% elif drift.note %}
+    <p>{{ drift.note }}</p>
+  {% else %}
+    <p class="muted">{{ drift.n }} live prediction(s). Label counts: {{ drift.labels }} &middot; training priors: {{ drift.train_priors }}</p>
+    <table>
+      <thead><tr><th>Feature</th><th>Train mean</th><th>Live mean</th><th>Shift (SD)</th><th>Flag</th></tr></thead>
+      <tbody>
+        {% for r in drift.rows %}
+        <tr>
+          <td><code>{{ r.feature }}</code></td>
+          <td>{{ r.train_mean }}</td><td>{{ r.live_mean }}</td><td>{{ r.shift_in_train_sd }}</td><td>{{ r.flag }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  <div class="notice mt-md">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span><strong>Retraining</strong> (never in production): export clean data &rarr; run notebook &rarr; review metrics &rarr; <code>python scripts/export_model.py</code> &rarr; deploy new <code>.joblib</code> &rarr; restart app.</span>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Students &amp; Semester Summaries
+  </h1>
+</div>
+
+<!-- Workflow explanation -->
+<div class="notice">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span>
+    <strong>Setup checklist for a new student:</strong>
+    1) Create student below &rarr; they are auto-enrolled in all matching modules.
+    2) <strong>Edit Summary</strong> to enter their semester averages, attendance and reassessment data.
+    3) Once marks are HoD-forwarded, run a prediction from the <a href="{{ url_for('workflow.run') }}">Predictions</a> page.
+    If the student shows <strong>0 modules</strong>, click <strong>Enroll in modules</strong> (the HoD may not have created modules yet).
+  </span>
+</div>
+
+<!-- Register student -->
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+    Register a Student
+  </div>
+  <form method="post">
+    {{ mac.csrf() }}
+    <div class="form-row">
+      <div>
+        <label for="sc">Student Code</label>
+        <input id="sc" name="student_code" required pattern="\d{2}RP\d{5}" placeholder="26RP00911">
+      </div>
+      <div>
+        <label for="pg">Programme</label>
+        <input id="pg" name="programme" list="progs" required placeholder="e.g. Information Technology">
+        <datalist id="progs">{% for p in programmes %}<option value="{{ p }}">{% endfor %}</datalist>
+      </div>
+      <div>
+        <label for="lv">Level</label>
+        <select id="lv" name="level">
+          <option>5</option><option selected>6</option><option>7</option>
+        </select>
+      </div>
+      <div>
+        <label for="dp">Department</label>
+        <select id="dp" name="department_id">
+          {% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="ad">Admission Date</label>
+        <input id="ad" name="admission_date" type="date" required>
+      </div>
+      <div>
+        <label for="pw">Initial Password</label>
+        <input id="pw" name="password" type="password" required minlength="10" placeholder="Min 10 chars">
+      </div>
+    </div>
+    <div class="mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Student &amp; Auto-Enroll
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Search -->
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div>
+        <label for="q">Search by student code</label>
+        <input id="q" name="q" value="{{ q }}" placeholder="e.g. 26RP00901">
+      </div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Students table -->
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Code</th><th>Programme</th><th>Level</th><th>Dept</th>
+        <th>Modules</th><th>Semester Summary</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in page.rows %}
+      <tr>
+        <td class="fw-semi">{{ s.student_code }}</td>
+        <td>{{ s.programme }}</td>
+        <td>{{ s.level }}</td>
+        <td class="muted">{{ s.dept }}</td>
+        <td>
+          {% if s.n_modules == 0 %}
+            <span class="badge b-blocked">0 &mdash; not enrolled</span>
+          {% else %}
+            <span class="badge b-ok">{{ s.n_modules }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if s.summary_ok %}
+            <span class="badge b-ok">&#10003; Complete</span>
+          {% else %}
+            <span class="badge b-blocked">&#9888; Missing values</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="actions-cell">
+            <a class="btn secondary sm" href="{{ url_for('registrar.edit_student', sid=s.id) }}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Edit
+            </a>
+            <a class="btn secondary sm" href="{{ url_for('registrar.summary', sid=s.id) }}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+              Summary
+            </a>
+            {% if s.n_modules == 0 %}
+            <form class="inline" method="post" action="{{ url_for('registrar.enroll_student', sid=s.id) }}">
+              {{ mac.csrf() }}
+              <button class="btn sm" type="submit" title="Enroll {{ s.student_code }} in all available modules">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Enroll
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ mac.pager(page) }}
+</div>
+{% endblock %}

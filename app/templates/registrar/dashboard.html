@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Registrar Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Registrar Dashboard
+  </h1>
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('workflow.run') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Run Prediction
+    </a>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="stat">
+    <div class="stat-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <b>{{ s.students }}</b><span>Registered Students</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <b>{{ s.forwarded }}</b><span>Forwarded Marks</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon warn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <b>{{ s.to_confirm }}</b><span>Predictions to Confirm</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon blue">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <b>{{ s.awaiting_admin }}</b><span>Awaiting Admin Approval</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon err">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+    </div>
+    <b>{{ s.no_summary }}</b><span>Incomplete Summaries</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Workflow Guide
+  </div>
+  <p>
+    <strong>Steps:</strong>
+    HoD-forwarded marks &rarr;
+    <a href="{{ url_for('workflow.run') }}">Run prediction (single or batch)</a> &rarr;
+    <strong>You confirm or return</strong> &rarr;
+    Administrator approves &amp; publishes.
+  </p>
+  <p class="muted">You cannot publish a decision alone &mdash; Administrator approval is required before it is visible to students.</p>
+</div>
+{% endblock %}

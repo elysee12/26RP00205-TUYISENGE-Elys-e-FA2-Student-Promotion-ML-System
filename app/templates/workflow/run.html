@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Run Prediction{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Run ML Prediction ({{ year }})
+  </h1>
+  <a class="btn secondary" href="{{ url_for('workflow.predictions') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Predictions
+  </a>
+</div>
+
+<div class="notice">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span>Predictions run only for students whose marks are <strong>HoD-forwarded</strong>, registration is complete, and curriculum requirements are defined. Nothing is ever imputed. Output is <strong>advisory only</strong>.</span>
+</div>
+
+{% if not model_ok %}
+<div class="flash error">The ML model is not loaded &mdash; predictions will be blocked until it is restored by the Administrator.</div>
+{% endif %}
+
+<!-- ── Summary counts ───────────────────────────────────── -->
+<div class="run-counts">
+  <a href="{{ url_for('workflow.run', programme=f_prog, department=f_dept, q=f_code, ready='ready') }}"
+     class="run-count-box {% if f_ready == 'ready' %}run-count-active{% endif %}">
+    <span class="run-count-num c-ok">{{ counts.ready }}</span>
+    <span class="run-count-label">Ready to run</span>
+  </a>
+  <a href="{{ url_for('workflow.run', programme=f_prog, department=f_dept, q=f_code, ready='blocked') }}"
+     class="run-count-box {% if f_ready == 'blocked' %}run-count-active{% endif %}">
+    <span class="run-count-num c-err">{{ counts.blocked }}</span>
+    <span class="run-count-label">Blocked</span>
+  </a>
+  <a href="{{ url_for('workflow.run', programme=f_prog, department=f_dept, q=f_code, ready='all') }}"
+     class="run-count-box {% if f_ready == 'all' %}run-count-active{% endif %}">
+    <span class="run-count-num c-brand">{{ counts.total }}</span>
+    <span class="run-count-label">All students</span>
+  </a>
+</div>
+
+<!-- ── Filters ───────────────────────────────────────────── -->
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div>
+        <label for="fp">Programme</label>
+        <select id="fp" name="programme">
+          <option value="">All programmes</option>
+          {% for p in programmes %}
+            <option value="{{ p.programme }}" {% if f_prog == p.programme %}selected{% endif %}>{{ p.programme }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="fd">Department</label>
+        <select id="fd" name="department">
+          <option value="">All departments</option>
+          {% for d in depts %}
+            <option value="{{ d.id }}" {% if f_dept == d.id %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="fq">Student Code</label>
+        <input id="fq" name="q" value="{{ f_code }}" placeholder="e.g. 26RP00901">
+      </div>
+      <input type="hidden" name="ready" value="{{ f_ready }}">
+      <div class="d-flex align-center pt-label gap-sm">
+        <button class="btn secondary" type="submit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Filter
+        </button>
+        <a class="btn secondary sm" href="{{ url_for('workflow.run') }}">Clear</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- ── Student table ─────────────────────────────────────── -->
+<form method="post">
+  {{ mac.csrf() }}
+
+  {% if studs %}
+  <div class="run-table-wrap card">
+    <div class="run-table-header">
+      <label class="label-inline">
+        <input type="checkbox" data-select-all="input.pick">
+        Select all {{ studs|length }} shown
+      </label>
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Prediction for Selected
+      </button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="th-check"></th>
+          <th>Student</th>
+          <th>Programme / Level</th>
+          <th>Dept</th>
+          <th>Readiness &amp; Issues</th>
+          <th>Latest Prediction</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in studs %}
+        <tr class="{% if not s.ready %}row-blocked{% endif %}">
+          <td>
+            <input class="pick" type="checkbox" name="student_id" value="{{ s.id }}"
+                   aria-label="Select {{ s.student_code }}"
+                   {% if s.ready %}checked{% endif %}
+                   {% if not s.ready %}disabled title="Blocked — resolve issues first"{% endif %}>
+          </td>
+          <td class="fw-semi">{{ s.student_code }}</td>
+          <td>
+            {{ s.programme }}<br>
+            <span class="muted fs-sm">Level {{ s.level }}</span>
+          </td>
+          <td class="muted fs-sm">{{ s.dept }}</td>
+          <td>
+            {% if s.ready %}
+              <span class="badge b-ok">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Ready
+              </span>
+            {% else %}
+              <div class="blocked-box">
+                <div class="blocked-header">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <strong>{{ s.issues|length }} issue(s) blocking this student</strong>
+                </div>
+                <ol class="blocked-issues">
+                  {% for i in s.issues %}
+                  <li>{{ i }}</li>
+                  {% endfor %}
+                </ol>
+                <div class="blocked-help">
+                  {% set msgs = s.issues | join(' ') %}
+                  {% if 'curriculum' in msgs %}
+                    <strong>Fix:</strong> HoD &rarr; Modules &rarr; Step 1: Save curriculum requirement for this programme/level/year.
+                  {% endif %}
+                  {% if 'semester summary' in msgs or 'Missing' in msgs and 'summary' in msgs %}
+                    <strong>Fix:</strong> Registrar &rarr; Students &rarr; Edit Summary &rarr; fill in all five fields.
+                  {% endif %}
+                  {% if 'Registration is incomplete' in msgs %}
+                    <strong>Fix:</strong> Registrar &rarr; Students &rarr; Enroll student in modules, or change their level to match existing modules.
+                  {% endif %}
+                  {% if 'compulsory modules' in msgs %}
+                    <strong>Fix:</strong> HoD must create the missing core modules, then Registrar enrolls the student.
+                  {% endif %}
+                  {% if 'FORWARDED' in msgs and 'only HoD' in msgs %}
+                    <strong>Fix:</strong> HoD must forward all submitted marks for this student.
+                  {% endif %}
+                  {% if 'no marks recorded' in msgs %}
+                    <strong>Fix:</strong> Lecturer must enter and submit marks for missing modules.
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.last != '—' %}
+              {{ mac.badge(s.last) }}
+            {% else %}
+              <span class="muted fs-sm">Never run</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="run-table-footer">
+      <span class="muted fs-sm">Blocked students cannot be selected — resolve all issues first.</span>
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Prediction for Selected
+      </button>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="card">
+    <div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="muted" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <p class="muted mt-sm">No students match your current filters. <a href="{{ url_for('workflow.run') }}">Clear filters</a>.</p>
+    </div>
+  </div>
+  {% endif %}
+
+</form>
+{% endblock %}

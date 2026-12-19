@@ -1,0 +1,95 @@
+issue_no,source_table,raw_id,student_id,column,issue,raw_value,action
+1,student_year_raw,1,26RP00001,student_id,whitespace_in_id,' 26RP00001 ',repaired (trim)
+2,student_year_raw,1,26RP00001,programme,programme_case_or_space,' information technology ',repaired -> Information Technology
+3,student_year_raw,1,26RP00001,attendance,percent,92%,repaired (parsed)
+4,student_year_raw,2,26RP00002,semester_1_avg,missing,nan,set missing -> imputable inside CV folds + flag
+5,student_year_raw,3,26RP00003,annual_avg,invalid_or_missing_annual_avg,,ignored (not a model input)
+6,student_year_raw,4,26RP00004,semester_2_avg,missing,N/A,set missing -> imputable inside CV folds + flag
+7,student_year_raw,5,26RP00005,attendance,missing,- ,set missing -> imputable inside CV folds + flag
+8,student_year_raw,5,26RP00005,annual_avg,invalid_or_missing_annual_avg,?,ignored (not a model input)
+9,student_year_raw,6,26RP00006,attendance,decimal_comma,"75,0%",repaired (parsed)
+10,student_year_raw,7,26RP00007,semester_1_avg,invalid_text,seventy,set missing -> imputable inside CV folds + flag
+11,student_year_raw,8,26RP00008,semester_2_avg,out_of_range,105,invalid value set missing -> imputable inside CV folds + flag
+12,student_year_raw,9,26RP00009,annual_avg,invalid_or_missing_annual_avg,-12,ignored (not a model input)
+13,student_year_raw,10,26RP00010,attendance,percent,145%,repaired (parsed)
+14,student_year_raw,10,26RP00010,attendance,out_of_range,145%,invalid value set missing -> imputable inside CV folds + flag
+15,student_year_raw,11,26RP00011,attendance,out_of_range,-4,invalid value set missing -> imputable inside CV folds + flag
+16,student_year_raw,16,26RP00016,age,impossible_age,-3,set missing (not a model input)
+17,student_year_raw,17,26RP00017,age,impossible_age,150,set missing (not a model input)
+18,student_year_raw,18,26RP00018,admission_date,admission_date_invalid_date,2024-02-30,set NaT (not a model input)
+19,student_year_raw,21,26RP00021,admission_date,future_admission_date,2027-01-04,set NaT (after academic year)
+20,student_year_raw,23,26RP00023,programme,programme_alias,'IT',repaired -> Information Technology
+21,student_year_raw,24,26RP00024,programme,programme_alias,'Info Tech',repaired -> Information Technology
+22,student_year_raw,25,26RP00025,programme,programme_typo_fixed,'Infomation Technology',repaired -> Information Technology
+23,student_year_raw,26,26RP00026,programme,programme_case_or_space,'CIVIL engineering',repaired -> Civil Engineering
+24,student_year_raw,27,26RP00027,level,level_prefixed,L6,repaired -> 6
+25,student_year_raw,28,26RP00028,level,level_prefixed,Level 6,repaired -> 6
+26,student_year_raw,29,26RP00029,level,level_word,six,repaired -> 6
+27,student_year_raw,34,26RP00034,promotion_decision,label_variant,promoted,normalised -> PROMOTED (documented mapping)
+28,student_year_raw,35,26RP00035,promotion_decision,label_variant,Promote,normalised -> PROMOTED (documented mapping)
+29,student_year_raw,36,26RP00036,promotion_decision,label_variant,PASS,normalised -> PROMOTED (documented mapping)
+30,student_year_raw,37,26RP00037,promotion_decision,label_variant,review ,normalised -> REVIEW (documented mapping)
+31,student_year_raw,39,26RP00039,academic_year,year_format,2025-26,repaired (reformatted to YYYY/YYYY)
+32,student_year_raw,40,26RP00040,academic_year,year_format,2025/26,repaired (reformatted to YYYY/YYYY)
+33,student_year_raw,41,26RP00041,academic_year,reversed_year,2026/2025,repaired (module rows carry the swapped year)
+34,student_year_raw,44,26RP00044,semester_2_avg,percent,62.50%,repaired (parsed)
+35,student_year_raw,45,26RP00045,annual_avg,invalid_or_missing_annual_avg,1e2,ignored (not a model input)
+36,student_year_raw,46,26RP00046,annual_avg,invalid_or_missing_annual_avg,9999,ignored (not a model input)
+37,student_year_raw,55,26RP00055,student_id,leading_zero_id,0026RP00055,repaired (canonical id confirmed in module table)
+38,student_year_raw,57,26RP00057,attendance,missing,nan,set missing -> imputable inside CV folds + flag
+39,student_year_raw,82,26RP00082,semester_2_avg,missing,,set missing -> imputable inside CV folds + flag
+40,student_year_raw,94,26RP00094,semester_2_avg,missing,nan,set missing -> imputable inside CV folds + flag
+41,student_year_raw,101,26RP00101,attendance,missing,n/a,set missing -> imputable inside CV folds + flag
+42,student_year_raw,119,26RP00119,semester_2_avg,missing,Unknown,set missing -> imputable inside CV folds + flag
+43,student_year_raw,122,26RP00122,attendance,missing,nan,set missing -> imputable inside CV folds + flag
+44,student_year_raw,123,26RP00123,attendance,missing,n/a,set missing -> imputable inside CV folds + flag
+45,student_year_raw,143,26RP00143,semester_2_avg,missing,nan,set missing -> imputable inside CV folds + flag
+46,student_year_raw,178,26RP00178,attendance,missing,nan,set missing -> imputable inside CV folds + flag
+47,student_year_raw,202,26RP00202,semester_2_avg,missing,Unknown,set missing -> imputable inside CV folds + flag
+48,student_year_raw,206,26RP00206,attendance,missing,n/a,set missing -> imputable inside CV folds + flag
+49,student_year_raw,243,26RP00243,semester_2_avg,missing,nan,set missing -> imputable inside CV folds + flag
+50,student_year_raw,262,26RP00262,attendance,missing,  ,set missing -> imputable inside CV folds + flag
+51,student_year_raw,297,26RP00297,semester_2_avg,missing,,set missing -> imputable inside CV folds + flag
+52,student_year_raw,363,26RP00097,student_id,whitespace_in_id,' 26RP00097 ',repaired (trim)
+53,student_year_raw,361,26RP00075,(row),exact_duplicate_student_year,2025/2026,removed duplicate; kept lowest raw_id
+54,student_year_raw,362,26RP00086,(row),exact_duplicate_student_year,2025/2026,removed duplicate; kept lowest raw_id
+55,student_year_raw,363,26RP00097,(row),exact_duplicate_student_year,2025/2026,removed duplicate; kept lowest raw_id
+56,student_year_raw,364,26RP00151,(row),exact_duplicate_student_year,2025/2026,removed duplicate; kept lowest raw_id
+57,module_result_raw,1,26RP00001,cat_score,missing,nan,left missing - result marked incomplete
+58,module_result_raw,2,26RP00001,exam_score,missing,,left missing - result marked incomplete
+59,module_result_raw,3,26RP00001,final_score,missing,N/A,left missing - result marked incomplete
+60,module_result_raw,4,26RP00002,cat_score,out_of_range_0_40,45.0,invalid -> missing
+61,module_result_raw,5,26RP00002,exam_score,out_of_range_0_60,65.0,invalid -> missing
+62,module_result_raw,6,26RP00002,final_score,out_of_range_0_100,-5.0,invalid -> missing
+63,module_result_raw,7,26RP00003,final_score,out_of_range_0_100,102.0,invalid -> missing
+64,module_result_raw,8,26RP00003,final_score,decimal_comma,"65,5",repaired (parsed)
+65,module_result_raw,8,26RP00003,final_score,final_not_equal_cat_plus_exam,65.5,recomputed = CAT + exam = 62.5
+66,module_result_raw,9,26RP00003,cat_score,fraction,30/40,repaired (parsed)
+67,module_result_raw,9,26RP00003,final_score,final_not_equal_cat_plus_exam,72.5,recomputed = CAT + exam = 68.7
+68,module_result_raw,13,26RP00005,module_code,case_or_whitespace,' itlml801 ',repaired
+69,module_result_raw,22,26RP00008,attempt_number,text_attempt,first,repaired -> 1
+70,module_result_raw,24,26RP00008,final_score,final_not_equal_cat_plus_exam,99.0,recomputed = CAT + exam = 39.5
+71,module_result_raw,25,26RP00009,final_score,final_not_equal_cat_plus_exam,20.0,recomputed = CAT + exam = 73.2
+72,module_result_raw,26,26RP00009,exam_score,invalid_text,absent,left missing - result marked incomplete
+73,module_result_raw,27,26RP00009,final_score,final_not_equal_cat_plus_exam,41.7,recomputed = CAT + exam = 50.4
+74,module_result_raw,71,26RP00024,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 27.2
+75,module_result_raw,74,26RP00025,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 62.3
+76,module_result_raw,91,26RP00031,exam_score,missing,nan,left missing - result marked incomplete
+77,module_result_raw,96,26RP00032,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 49.6
+78,module_result_raw,121,26RP00041,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 64.3
+79,module_result_raw,202,26RP00068,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 53.1
+80,module_result_raw,213,26RP00071,exam_score,missing,nan,left missing - result marked incomplete
+81,module_result_raw,291,26RP00097,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 43.4
+82,module_result_raw,403,26RP00135,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 47.8
+83,module_result_raw,421,26RP00141,exam_score,missing,nan,left missing - result marked incomplete
+84,module_result_raw,591,26RP00197,exam_score,missing,nan,left missing - result marked incomplete
+85,module_result_raw,651,26RP00217,final_score,final_not_equal_cat_plus_exam,92.0,recomputed = CAT + exam = 57.2
+86,module_result_raw,801,26RP00267,exam_score,missing,nan,left missing - result marked incomplete
+87,module_result_raw,1082,26RP00031,final_score,final_not_equal_cat_plus_exam,7.0,recomputed = CAT + exam = 76.3
+88,module_result_raw,14,26RP00005,module_name,typo_or_variant,Machine Learnng,repaired from module catalogue
+89,module_result_raw,15,26RP00005,credits,invalid_credit_value,twelve,repaired from module catalogue (credit count constant per module code)
+90,module_result_raw,16,26RP00006,credits,invalid_credit_value,-12,repaired from module catalogue (credit count constant per module code)
+91,module_result_raw,17,26RP00006,credits,invalid_credit_value,999,repaired from module catalogue (credit count constant per module code)
+92,module_result_raw,1081,26RP00030,(row),exact_duplicate_module_attempt,ITLML801,removed duplicate
+93,module_result_raw,1082,26RP00031,(row),exact_duplicate_module_attempt,ITLMA701,removed duplicate
+94,module_result_raw,1083,26RP00102,(row),exact_duplicate_module_attempt,ITLDB701,removed duplicate

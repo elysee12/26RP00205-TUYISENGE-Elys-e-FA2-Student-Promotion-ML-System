@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Prediction #{{ p.id }} · {{ p.student_code }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="c-brand"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Prediction #{{ p.id }} &middot; {{ p.student_code }} &middot; {{ p.academic_year }}
+  </h1>
+  <a class="btn secondary" href="{{ url_for('workflow.predictions') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </a>
+</div>
+
+<div class="notice">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+  <span><strong>Advisory recommendation — not an academic decision.</strong> Scores are not calibrated probabilities. The Registrar must confirm and the Administrator must approve before anything is published.</span>
+</div>
+
+<div class="row">
+  <div class="card">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+      Prediction Summary
+    </div>
+    <table>
+      <tbody>
+        <tr><th>Status</th><td>{{ mac.badge(p.status) }} {% if p.stale_reason %}<span class="err-text">{{ p.stale_reason }}</span>{% endif %}</td></tr>
+        <tr><th>Model says</th><td><span class="{% if p.predicted_label == 'PROMOTED' %}c-ok{% elif p.predicted_label == 'REPEAT' %}c-err{% else %}c-warn{% endif %} fw-bold">{{ p.predicted_label }}</span></td></tr>
+        <tr><th>Model version</th><td><code>{{ p.model_version }}</code></td></tr>
+        <tr><th>Run by</th><td>{{ p.run_by_name }}</td></tr>
+        <tr><th>Run at</th><td class="muted">{{ p.run_at }}</td></tr>
+      </tbody>
+    </table>
+    <div class="card-title mt-md mb-sm">Score breakdown</div>
+    <table>
+      <thead><tr><th>Class</th><th>Score</th><th>Bar</th></tr></thead>
+      <tbody>
+        {% for c in labels %}
+        <tr>
+          <td>{{ c }}</td>
+          <td class="fw-semi">{{ '%.3f'|format(p.scores[c]) }}</td>
+          <td><div class="scorebar"><span class="bar" data-w="{{ (p.scores[c]*100)|round|int }}"></span></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted fs-xs mt-sm">Input hash: <code>{{ p.input_hash }}</code> &middot; artifact <code>{{ p.model_sha256[:16] }}&hellip;</code></p>
+  </div>
+
+  <div class="col-stack">
+    <div class="card">
+      <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Model Inputs</div>
+      <table>
+        <tbody>{% for k, v in p.input_snapshot.inputs.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg> Engineered Features</div>
+      <table>
+        <tbody>{% for k in engineered %}<tr><th>{{ k }}</th><td>{{ '%.3f'|format(p.engineered_snapshot[k]) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/></svg> Verified Module Marks</div>
+  <table>
+    <thead><tr><th>Module</th><th>Credits</th><th>Core</th><th>CAT</th><th>SA</th><th>Final</th></tr></thead>
+    <tbody>
+      {% for x in p.input_snapshot.marks %}
+      <tr>
+        <td class="fw-semi">{{ x.code }}</td>
+        <td>{{ x.credits }}</td>
+        <td>{% if x.core %}<span class="badge b-ok">Yes</span>{% else %}<span class="muted">No</span>{% endif %}</td>
+        <td>{{ x.cat }}</td><td>{{ x.sa }}</td>
+        <td class="fw-semi">{{ x.final }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Review Trail</div>
+  <table>
+    <thead><tr><th>When</th><th>Reviewer</th><th>Action</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for r in reviews %}
+      <tr>
+        <td class="muted nowrap fs-sm">{{ r.created_at }}</td>
+        <td>{{ r.full_name }} {{ mac.badge(r.reviewer_role) }}</td>
+        <td><code>{{ r.action }}</code></td>
+        <td class="muted">{{ r.note }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty-state">No review actions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if p.official_decision %}
+  <p class="mt-md"><strong>Official decision:</strong> {{ p.official_decision }} &ndash; {{ p.decision_justification }}</p>
+  {% endif %}
+</div>
+
+{% if me.role == 'REGISTRAR' and p.status == 'PREDICTED' %}
+<div class="card card-brand">
+  <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Registrar Review</div>
+  <div class="row">
+    <form method="post" action="{{ url_for('workflow.confirm', pid=p.id) }}">
+      {{ mac.csrf() }}
+      <label for="n1">Verification evidence (regulations / mark sheets checked)</label>
+      <textarea id="n1" name="note" rows="2" required minlength="10" placeholder="e.g. Verified against official mark sheets and academic regulations…"></textarea>
+      <div class="mt-sm"><button class="btn ok" type="submit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Confirm Prediction</button></div>
+    </form>
+    <form method="post" action="{{ url_for('workflow.return_prediction', pid=p.id) }}">
+      {{ mac.csrf() }}
+      <label for="n2">Reason for returning</label>
+      <textarea id="n2" name="note" rows="2" required placeholder="Explain why the marks need re-examination…"></textarea>
+      <div class="mt-sm"><button class="btn danger" type="submit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg> Return Prediction</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if me.role == 'ADMIN' %}
+<div class="card card-ok">
+  <div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Administrator Approval</div>
+  {% if p.status == 'CONFIRMED' %}
+  <div class="row">
+    <form method="post" action="{{ url_for('workflow.approve', pid=p.id) }}" data-confirm="Publish this official decision to the student?">
+      {{ mac.csrf() }}
+      <label for="od">Official outcome</label>
+      <select id="od" name="official_decision">{% for c in labels %}<option {% if c == p.predicted_label %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+      <label for="jj" class="mt-sm">Regulation / decision justification</label>
+      <textarea id="jj" name="justification" rows="3" required minlength="20" placeholder="Cite the academic regulation under which this decision is made…"></textarea>
+      <div class="mt-sm"><button class="btn ok" type="submit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Approve &amp; Publish</button></div>
+    </form>
+    <form method="post" action="{{ url_for('workflow.return_prediction', pid=p.id) }}">
+      {{ mac.csrf() }}
+      <label for="rr">Return to Registrar &ndash; reason</label>
+      <textarea id="rr" name="note" rows="2" placeholder="Explain the concern to be addressed…"></textarea>
+      <div class="mt-sm"><button class="btn danger" type="submit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg> Return to Registrar</button></div>
+    </form>
+  </div>
+  {% else %}
+  <div class="flash warning">Only <strong>Registrar-confirmed</strong> predictions can be approved. Current status: {{ mac.badge(p.status) }}</div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

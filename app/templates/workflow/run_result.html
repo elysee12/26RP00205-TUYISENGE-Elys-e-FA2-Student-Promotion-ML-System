@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Prediction Run Result{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="c-brand"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Prediction Run Results
+  </h1>
+  <a class="btn" href="{{ url_for('workflow.predictions') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    View All Predictions
+  </a>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Student</th><th>Outcome</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td class="fw-semi">{{ r.student_code }}</td>
+        <td>
+          {% if r.ok %}<span class="badge b-ok">&#10003; PREDICTED</span>
+          {% else %}<span class="badge b-blocked">&#9888; NOT SCORED</span>{% endif %}
+        </td>
+        <td>
+          {% if r.ok %}
+            Advisory label: <strong>{{ r.label }}</strong> &nbsp;
+            <a href="{{ url_for('workflow.detail', pid=r.prediction_id) }}">Review &rarr;</a>
+          {% else %}
+            <ul class="issue-list">
+              {% for x in r.reasons %}<li class="err-text fs-sm">&bull; {{ x }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

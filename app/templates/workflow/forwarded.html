@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Forwarded Marks{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="c-brand"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    HoD-Forwarded Marks
+  </h1>
+  <a class="btn" href="{{ url_for('workflow.run') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Run Prediction
+  </a>
+</div>
+
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div>
+        <label for="module">Module</label>
+        <select id="module" name="module">
+          <option value="">All modules</option>
+          {% for x in mods %}<option value="{{ x.id }}" {% if mod == x.id %}selected{% endif %}>{{ x.code }} &ndash; {{ x.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="q">Student Code</label>
+        <input id="q" name="q" value="{{ q }}" placeholder="e.g. 26RP00901">
+      </div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filter
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Student</th><th>Module</th><th>CAT /40</th><th>SA /60</th><th>Final /100</th><th>Forwarded</th><th>Verified by</th></tr></thead>
+    <tbody>
+      {% for r in page.rows %}
+      <tr>
+        <td class="fw-semi">{{ r.student_code }}</td>
+        <td>{{ r.code }} &ndash; {{ r.title }}</td>
+        <td>{{ r.cat_mark }}</td>
+        <td>{{ r.sa_mark }}</td>
+        <td class="fw-semi">{{ r.final_mark }}</td>
+        <td class="muted nowrap fs-sm">{{ r.forwarded_at }}</td>
+        <td class="muted">{{ r.verified_by }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-state">No forwarded marks found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ mac.pager(page) }}
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Audit Logs{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Audit Logs
+  </h1>
+</div>
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div><label for="u">User</label><input id="u" name="user" value="{{ f_user }}" placeholder="Username"></div>
+      <div><label for="a">Action contains</label><input id="a" name="action" value="{{ f_action }}" placeholder="e.g. LOGIN"></div>
+      <div><label for="d">From date</label><input id="d" name="date" type="date" value="{{ f_from }}"></div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filter
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+    {{ page.total }} log entries
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Entity</th><th>Detail</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for a in page.rows %}
+      <tr>
+        <td class="muted">{{ a.id }}</td>
+        <td class="muted nowrap fs-sm">{{ a.created_at }}</td>
+        <td class="fw-semi">{{ a.username or '—' }}</td>
+        <td>{% if a.role %}{{ mac.badge(a.role) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><code>{{ a.action }}</code></td>
+        <td class="muted">{{ (a.entity or '') + ' ' + (a.entity_id or '') }}</td>
+        <td class="muted truncate-cell" title="{{ a.detail }}">{{ a.detail }}</td>
+        <td class="muted fs-sm">{{ a.ip_address }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ mac.pager(page) }}
+</div>
+{% endblock %}

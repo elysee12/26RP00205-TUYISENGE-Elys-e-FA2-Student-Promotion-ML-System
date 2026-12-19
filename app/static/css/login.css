@@ -1,0 +1,373 @@
+/* ================================================================
+   RP Huye · Login Page
+   Matches NISR trak.statistics.gov.rw design language exactly.
+   External stylesheet only — zero inline styles (CSP: style-src 'self' + fonts).
+   ================================================================ */
+
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  --rp-blue:      #1a56db;   /* primary brand blue (RP/NISR-equivalent) */
+  --rp-blue-dk:   #1240a8;
+  --rp-blue-mid:  #1d4ed8;
+  --rp-panel-top: #0f3999;   /* dark top of gradient */
+  --rp-panel-bot: #1e63f0;   /* lighter bottom of gradient */
+  --rp-accent:    #60a5fa;   /* "Up to date." sky-blue accent */
+  --rp-green:     #22c55e;
+  --rp-yellow:    #facc15;
+  --bg:           #e8eef8;   /* page background — light blue-grey like NISR */
+  --card-r:       20px;
+  --font:         'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  color: #111827;
+  line-height: 1.6;
+}
+
+/* ── Skip link ───────────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--rp-blue);
+  color: #fff;
+  padding: .4rem 1rem;
+  border-radius: 0 0 6px 0;
+  z-index: 100;
+  font-size: .88rem;
+  font-family: var(--font);
+}
+.skip-link:focus { left: 0; }
+
+/* ── Page wrapper ────────────────────────────────────────────── */
+.lp-page {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating decorative blobs matching NISR background shapes */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  background: #c8d9f7;
+  opacity: .55;
+  pointer-events: none;
+}
+.blob-tl { width: 320px; height: 320px; top: -80px;  left: -80px; }
+.blob-br { width: 420px; height: 420px; bottom: -120px; right: -100px; }
+
+/* ── Card ────────────────────────────────────────────────────── */
+.lp-card {
+  display: flex;
+  width: 100%;
+  max-width: 920px;
+  min-height: 520px;
+  border-radius: var(--card-r);
+  overflow: hidden;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,.06),
+    0 8px 24px rgba(26,86,219,.14),
+    0 32px 64px rgba(26,86,219,.10);
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LEFT BLUE PANEL
+   ══════════════════════════════════════════════════════════════ */
+.lp-left {
+  flex: 0 0 52%;
+  background: linear-gradient(160deg, var(--rp-panel-top) 0%, var(--rp-blue-mid) 50%, var(--rp-panel-bot) 100%);
+  color: #fff;
+  padding: 2.6rem 2.6rem 2rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative circle rings — NISR-style */
+.lp-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.12);
+  pointer-events: none;
+}
+.lp-circle-1 {
+  width: 440px; height: 440px;
+  bottom: -180px; right: -120px;
+  background: rgba(255,255,255,.04);
+}
+.lp-circle-2 {
+  width: 300px; height: 300px;
+  bottom: -100px; right: -50px;
+  background: rgba(255,255,255,.04);
+}
+.lp-circle-3 {
+  width: 160px; height: 160px;
+  top: -50px; left: -50px;
+  background: rgba(255,255,255,.05);
+}
+
+/* RP Logo */
+.lp-logo {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 2rem;
+}
+.lp-logo-svg {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.2));
+}
+.lp-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.lp-logo-rp {
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  color: #fff;
+  line-height: 1;
+}
+.lp-logo-name {
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.85);
+  margin-top: .1rem;
+}
+.lp-logo-college {
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.65);
+}
+
+/* Eyebrow label */
+.lp-eyebrow {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.65);
+  margin-bottom: .9rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Headline — NISR-style bold stacked lines */
+.lp-headline {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1rem;
+}
+.lp-headline-line1,
+.lp-headline-line2 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+}
+.lp-headline-accent {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--rp-accent);     /* sky blue — matches NISR "Up to date." */
+}
+
+/* Description */
+.lp-desc {
+  font-size: .88rem;
+  color: rgba(255,255,255,.8);
+  line-height: 1.65;
+  max-width: 300px;
+  margin: 0 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Footer */
+.lp-footer {
+  font-size: .72rem;
+  color: rgba(255,255,255,.5);
+  position: relative;
+  z-index: 1;
+  margin-top: 1.5rem;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   RIGHT WHITE PANEL
+   ══════════════════════════════════════════════════════════════ */
+.lp-right {
+  flex: 1 1 48%;
+  background: #fff;
+  padding: 3rem 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lp-welcome {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 .3rem;
+  line-height: 1.1;
+}
+
+.lp-sub {
+  font-size: .9rem;
+  color: #6b7280;
+  margin: 0 0 1.6rem;
+}
+
+/* Flash alerts */
+.lp-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .7rem .9rem;
+  border-radius: 8px;
+  border: 1px solid;
+  font-size: .86rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+.lp-alert svg { flex-shrink: 0; margin-top: .1rem; }
+.lp-alert-error   { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.lp-alert-success { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.lp-alert-warning { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+/* Form fields */
+.lp-field { margin-bottom: 1.1rem; }
+
+.lp-label {
+  display: block;
+  font-size: .83rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: .4rem;
+}
+
+.lp-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.lp-input-icon {
+  position: absolute;
+  left: .85rem;
+  color: #9ca3af;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.lp-input {
+  width: 100%;
+  padding: .68rem 1rem .68rem 2.7rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: .93rem;
+  color: #111827;
+  background: #fff;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.lp-input:focus {
+  border-color: var(--rp-blue);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.13);
+}
+.lp-input::placeholder { color: #9ca3af; }
+
+/* Sign-in button — full-width, NISR-style */
+.lp-btn {
+  width: 100%;
+  padding: .78rem 1rem;
+  margin-top: .2rem;
+  background: var(--rp-blue);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: .97rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  transition: background .15s, transform .1s, box-shadow .15s;
+  letter-spacing: .01em;
+}
+.lp-btn:hover {
+  background: var(--rp-blue-dk);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(26,86,219,.3);
+}
+.lp-btn:active { transform: translateY(0); box-shadow: none; }
+.lp-btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* Hint line below button */
+.lp-hint {
+  font-size: .78rem;
+  color: #9ca3af;
+  text-align: center;
+  margin: .9rem 0 0;
+}
+
+/* Demo credentials box */
+.lp-demo {
+  display: flex;
+  gap: .55rem;
+  align-items: flex-start;
+  margin-top: 1.1rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: .7rem .9rem;
+  font-size: .78rem;
+  color: #1e3a8a;
+  line-height: 1.65;
+}
+.lp-demo svg { flex-shrink: 0; margin-top: .2rem; color: var(--rp-blue); }
+.lp-demo strong { display: block; margin-bottom: .15rem; font-size: .8rem; }
+.lp-demo code {
+  background: #dbeafe;
+  padding: .05rem .3rem;
+  border-radius: 4px;
+  font-family: 'Consolas', 'Fira Code', monospace;
+  font-size: .78rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  .lp-left   { display: none; }
+  .lp-card   { max-width: 460px; border-radius: 16px; }
+  .lp-right  { padding: 2.2rem 1.8rem; }
+  .lp-welcome { font-size: 1.6rem; }
+}

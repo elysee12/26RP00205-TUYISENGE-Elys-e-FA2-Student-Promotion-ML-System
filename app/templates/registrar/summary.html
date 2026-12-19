@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Semester Summary &middot; {{ st.student_code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Semester Summary &middot; <span class="c-brand">{{ st.student_code }}</span>
+  </h1>
+  <a class="btn secondary" href="{{ url_for('registrar.students') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Back
+  </a>
+</div>
+
+<div class="card">
+  <div class="notice">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>Enter <strong>real, verified</strong> values only. A blank field stays <strong>missing</strong> and will <strong>block prediction</strong> &mdash; the system never imputes averages.</span>
+  </div>
+  <form method="post">
+    {{ mac.csrf() }}
+    <div class="form-row">
+      <div>
+        <label for="s1">Semester 1 Average (0&ndash;100)</label>
+        <input id="s1" name="semester_1_avg" inputmode="decimal" placeholder="e.g. 72.5"
+               value="{{ row.semester_1_avg if row.semester_1_avg is not none }}">
+      </div>
+      <div>
+        <label for="s2">Semester 2 Average (0&ndash;100)</label>
+        <input id="s2" name="semester_2_avg" inputmode="decimal" placeholder="e.g. 68.0"
+               value="{{ row.semester_2_avg if row.semester_2_avg is not none }}">
+      </div>
+      <div>
+        <label for="at">Attendance % (0&ndash;100)</label>
+        <input id="at" name="attendance" inputmode="decimal" placeholder="e.g. 88"
+               value="{{ row.attendance if row.attendance is not none }}">
+      </div>
+      <div>
+        <label for="re">Reassessment Modules (0&ndash;20)</label>
+        <input id="re" name="reassessment_modules" inputmode="numeric" placeholder="0"
+               value="{{ row.reassessment_modules if row.reassessment_modules is not none }}">
+      </div>
+      <div>
+        <label for="pr">Previous Repeats (0&ndash;5)</label>
+        <input id="pr" name="previous_repeats" inputmode="numeric" placeholder="0"
+               value="{{ row.previous_repeats if row.previous_repeats is not none }}">
+      </div>
+    </div>
+    <div class="btn-group mt-md">
+      <button class="btn" type="submit">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Save Summary
+      </button>
+      <a class="btn secondary" href="{{ url_for('registrar.students') }}">Cancel</a>
+    </div>
+  </form>
+  <p class="muted hint-text">Saving marks any earlier prediction for this student <strong>STALE</strong>.</p>
+</div>
+{% endblock %}

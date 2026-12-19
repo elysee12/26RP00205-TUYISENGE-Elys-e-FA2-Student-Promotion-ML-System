@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Predictions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Predictions &amp; Reviews
+  </h1>
+  <div class="page-actions">
+    <a class="btn" href="{{ url_for('workflow.run') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Run New Prediction
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div>
+        <label for="st">Status</label>
+        <select id="st" name="status">
+          <option value="">All statuses</option>
+          {% for s in ['PREDICTED','CONFIRMED','RETURNED','PUBLISHED','STALE'] %}
+            <option {% if st == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filter
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Student</th><th>Year</th><th>Model Says</th><th>Status</th><th>Official Decision</th><th>Run By</th><th>Model</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in page.rows %}
+      <tr>
+        <td class="muted">{{ p.id }}</td>
+        <td class="fw-semi">{{ p.student_code }}</td>
+        <td class="muted">{{ p.academic_year }}</td>
+        <td class="{% if p.predicted_label == 'PROMOTED' %}c-ok{% elif p.predicted_label == 'REPEAT' %}c-err{% else %}c-warn{% endif %} fw-semi">
+          {{ p.predicted_label }}
+        </td>
+        <td>{{ mac.badge(p.status) }}</td>
+        <td>{{ p.official_decision or '&mdash;' }}</td>
+        <td class="muted">{{ p.run_by }}</td>
+        <td class="muted fs-sm">{{ p.model_version }}</td>
+        <td>
+          <a class="btn secondary sm" href="{{ url_for('workflow.detail', pid=p.id) }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Open
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-state">No predictions found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ mac.pager(page) }}
+</div>
+{% endblock %}

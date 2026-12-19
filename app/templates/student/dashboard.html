@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    My Results &middot; <span class="c-brand">{{ s.student_code }}</span>
+  </h1>
+</div>
+
+{% if not pub %}
+<div class="card card-center-content">
+  <div class="empty-icon" aria-hidden="true">&#128203;</div>
+  <h2>Your results are being processed</h2>
+  <p class="muted">Your marks and promotion status are private until they have been verified by the HoD, confirmed by the Registrar, and approved by the Administrator.</p>
+  <p class="muted">Please check again later or contact your department.</p>
+</div>
+
+{% else %}
+<div class="card card-ok">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Published Promotion Decision
+  </div>
+  <div class="decision-row">
+    <span class="decision-label">{{ pub.official_decision }}</span>
+    {{ mac.badge('PUBLISHED') }}
+  </div>
+  <p class="muted">Official decision approved on {{ pub.approved_at }}. If you believe there is an error, contact the Registrar to request a review.</p>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+    My Module Marks
+  </div>
+  <table>
+    <thead><tr><th>Module</th><th>Credits</th><th>CAT /40</th><th>SA /60</th><th>Final /100</th></tr></thead>
+    <tbody>
+      {% for r in marks %}
+      <tr>
+        <td><strong>{{ r.code }}</strong> &ndash; {{ r.title }}</td>
+        <td>{{ r.credits }}</td>
+        <td>{{ r.cat_mark }}</td>
+        <td>{{ r.sa_mark }}</td>
+        <td class="{% if r.final_mark is not none %}{% if r.final_mark >= 50 %}mark-pass{% else %}mark-fail{% endif %}{% endif %}">
+          {{ r.final_mark if r.final_mark is not none else '&mdash;' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    My Registered Modules ({{ year }})
+  </div>
+  <ul class="module-list">
+    {% for r in regs %}
+    <li>
+      <span><strong>{{ r.code }}</strong> &ndash; {{ r.title }}</span>
+      <span class="muted">{{ r.credits }} credits</span>
+    </li>
+    {% else %}
+    <li class="muted">No modules registered yet &mdash; <a href="{{ url_for('student.modules') }}">register modules</a>.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

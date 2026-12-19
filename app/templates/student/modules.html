@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Module Registration{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    Module Registration &middot; {{ year }}
+  </h1>
+</div>
+<p class="muted">Eligible modules for <strong>{{ s.programme }}</strong>, Level {{ s.level }}, {{ s.dept }}. Each module can only be registered once.</p>
+
+<div class="card">
+  <table>
+    <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Type</th><th></th></tr></thead>
+    <tbody>
+      {% for x in mods %}
+      <tr>
+        <td class="fw-semi">{{ x.code }}</td>
+        <td>{{ x.title }}</td>
+        <td>{{ x.credits }}</td>
+        <td>{% if x.is_core %}<span class="badge b-ok">Core</span>{% else %}<span class="muted">Elective</span>{% endif %}</td>
+        <td>
+          {% if x.registered %}
+            <span class="badge b-ok">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Registered
+            </span>
+          {% else %}
+            <form class="inline" method="post" action="{{ url_for('student.register', mid=x.id) }}">
+              {{ mac.csrf() }}
+              <button class="btn sm" type="submit">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Register
+              </button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-state">No eligible modules published yet. Contact your Head of Department.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

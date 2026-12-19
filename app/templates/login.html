@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in &middot; RP Huye Promotion Decision Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#signin-form">Skip to sign-in form</a>
+
+<!-- Page background -->
+<div class="lp-page">
+
+  <!-- Floating decorative blobs (pure CSS, no inline styles) -->
+  <div class="blob blob-tl" aria-hidden="true"></div>
+  <div class="blob blob-br" aria-hidden="true"></div>
+
+  <!-- Main card -->
+  <div class="lp-card" role="main">
+
+    <!-- ═══════════ LEFT BLUE PANEL ═══════════ -->
+    <div class="lp-left">
+
+      <!-- Decorative circle patterns -->
+      <div class="lp-circle lp-circle-1" aria-hidden="true"></div>
+      <div class="lp-circle lp-circle-2" aria-hidden="true"></div>
+      <div class="lp-circle lp-circle-3" aria-hidden="true"></div>
+
+      <!-- RP Logo — SVG recreation of Rwanda Polytechnic branding -->
+      <div class="lp-logo">
+        <svg class="lp-logo-svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rwanda Polytechnic logo">
+          <!-- Gear/cog outer ring -->
+          <circle cx="28" cy="28" r="27" fill="white" fill-opacity="0.15"/>
+          <!-- Gear teeth -->
+          <path d="M28 4 L30 8 L32 4 L30 1 Z" fill="white" fill-opacity="0.9"/>
+          <path d="M28 52 L30 48 L32 52 L30 55 Z" fill="white" fill-opacity="0.9"/>
+          <path d="M4 28 L8 26 L4 24 L1 26 Z" fill="white" fill-opacity="0.9"/>
+          <path d="M52 28 L48 26 L52 24 L55 26 Z" fill="white" fill-opacity="0.9"/>
+          <!-- Rwanda map silhouette (simplified) -->
+          <ellipse cx="28" cy="27" rx="11" ry="9" fill="white" fill-opacity="0.2"/>
+          <path d="M18 24 Q22 18 28 20 Q34 18 38 24 Q40 30 36 33 Q30 38 28 36 Q22 38 20 33 Q16 30 18 24Z" fill="white" fill-opacity="0.35"/>
+          <!-- Swoosh green -->
+          <path d="M14 38 Q20 42 28 41 Q22 44 14 38Z" fill="#22c55e" fill-opacity="0.9"/>
+          <!-- Swoosh yellow -->
+          <path d="M14 38 Q17 36 22 37 Q17 40 14 38Z" fill="#facc15" fill-opacity="0.9"/>
+        </svg>
+        <div class="lp-logo-text">
+          <span class="lp-logo-rp">RP</span>
+          <span class="lp-logo-name">RWANDA POLYTECHNIC</span>
+          <span class="lp-logo-college">HUYE COLLEGE</span>
+        </div>
+      </div>
+
+      <!-- Eyebrow label -->
+      <div class="lp-eyebrow">PROMOTION DECISION SUPPORT &middot; {{ year }}</div>
+
+      <!-- Headline -->
+      <div class="lp-headline">
+        <div class="lp-headline-line1">Every student.</div>
+        <div class="lp-headline-line2">Their results.</div>
+        <div class="lp-headline-accent">Up to date.</div>
+      </div>
+
+      <!-- Description -->
+      <p class="lp-desc">Data-driven promotion recommendations to support academic staff in making fair, evidence-based decisions.</p>
+
+      <!-- Footer -->
+      <div class="lp-footer">&copy; {{ year }} Rwanda Polytechnic &middot; Huye College</div>
+    </div>
+
+    <!-- ═══════════ RIGHT WHITE PANEL ═══════════ -->
+    <div class="lp-right">
+
+      <h1 class="lp-welcome">Welcome</h1>
+      <p class="lp-sub">Sign in with your username or email address.</p>
+
+      <!-- Flash messages -->
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in msgs %}
+          <div class="lp-alert lp-alert-{{ cat }}" role="alert">
+            {% if cat == 'error' %}
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            {% else %}
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {% endif %}
+            <span>{{ msg }}</span>
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <!-- Sign-in form -->
+      <form id="signin-form" method="post" autocomplete="off" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Username field -->
+        <div class="lp-field">
+          <label class="lp-label" for="username">Username or Email</label>
+          <div class="lp-input-group">
+            <svg class="lp-input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input class="lp-input"
+                   id="username" name="username" type="text"
+                   required autofocus autocomplete="username"
+                   placeholder="e.g. admin or staff@rp.ac.rw"
+                   value="{{ request.form.get('username', '') }}">
+          </div>
+        </div>
+
+        <!-- Password field -->
+        <div class="lp-field">
+          <label class="lp-label" for="password">Password</label>
+          <div class="lp-input-group">
+            <svg class="lp-input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input class="lp-input"
+                   id="password" name="password" type="password"
+                   required autocomplete="current-password"
+                   placeholder="Enter your password">
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="lp-btn" type="submit">
+          Sign in
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <p class="lp-hint">Password changed, or can&rsquo;t sign in? Contact your administrator.</p>
+
+      <!-- Demo credentials -->
+      <div class="lp-demo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div>
+          <strong>Demo credentials &mdash; all roles, same password</strong><br>
+          <code>admin</code> &middot; <code>registrar</code> &middot; <code>hod_it</code> &middot; <code>lect_it1</code> &middot; <code>26rp00901</code><br>
+          Password: <code>Demo#Pass2026!</code>
+        </div>
+      </div>
+
+    </div><!-- /lp-right -->
+  </div><!-- /lp-card -->
+</div><!-- /lp-page -->
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

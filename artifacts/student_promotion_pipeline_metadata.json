@@ -1,0 +1,167 @@
+{
+  "model_version": "1.0.1",
+  "algorithm": "SVC_rbf",
+  "best_params": {
+    "C": 10,
+    "class_weight": null,
+    "gamma": 0.01
+  },
+  "evaluation_date": "2026-12-16",
+  "test_metrics": {
+    "accuracy": 0.9436619718309859,
+    "balanced_accuracy": 0.7523809523809524,
+    "macro_f1": 0.8205728697531977,
+    "weighted_f1": 0.934989508298213,
+    "n_test": 71,
+    "class_support": {
+      "PROMOTED": 59,
+      "REPEAT": 5,
+      "REVIEW": 7
+    }
+  },
+  "cv_summary": [
+    {
+      "model": "RandomForest",
+      "cv_macro_f1": 0.9328,
+      "cv_std": 0.058,
+      "train_macro_f1": 0.9645
+    },
+    {
+      "model": "ExtraTrees",
+      "cv_macro_f1": 0.9328,
+      "cv_std": 0.058,
+      "train_macro_f1": 0.9644
+    },
+    {
+      "model": "SVC_rbf",
+      "cv_macro_f1": 0.9174,
+      "cv_std": 0.0592,
+      "train_macro_f1": 0.9581
+    },
+    {
+      "model": "HistGradientBoosting",
+      "cv_macro_f1": 0.8947,
+      "cv_std": 0.065,
+      "train_macro_f1": 0.9907
+    },
+    {
+      "model": "LogisticRegression",
+      "cv_macro_f1": 0.8126,
+      "cv_std": 0.1145,
+      "train_macro_f1": 0.915
+    }
+  ],
+  "selection_rule": "simplest model within 1 SE of best CV macro-F1 (hold-out not used)",
+  "training_rows": 281,
+  "test_rows": 71,
+  "training_class_counts": {
+    "PROMOTED": 236,
+    "REPEAT": 19,
+    "REVIEW": 26
+  },
+  "training_feature_stats": {
+    "numeric": {
+      "level": {
+        "mean": 6.02491103202847,
+        "std": 0.8021892260322873
+      },
+      "semester_1_avg": {
+        "mean": 63.15197132616488,
+        "std": 13.90481420663511
+      },
+      "semester_2_avg": {
+        "mean": 65.236,
+        "std": 13.745131184267661
+      },
+      "registered_modules": {
+        "mean": 10.0,
+        "std": 0.0
+      },
+      "passed_modules": {
+        "mean": 9.124555160142348,
+        "std": 0.9957928749515804
+      },
+      "failed_modules": {
+        "mean": 0.8754448398576512,
+        "std": 0.9957928749515804
+      },
+      "registered_credits": {
+        "mean": 120.0,
+        "std": 0.0
+      },
+      "earned_credits": {
+        "mean": 109.7508896797153,
+        "std": 11.914667278673582
+      },
+      "attendance": {
+        "mean": 78.17272727272727,
+        "std": 12.390809710800026
+      },
+      "core_modules_failed": {
+        "mean": 0.3594306049822064,
+        "std": 0.5681258096370826
+      },
+      "reassessment_modules": {
+        "mean": 0.43416370106761565,
+        "std": 0.5815430097029323
+      },
+      "previous_repeats": {
+        "mean": 0.6192170818505338,
+        "std": 0.8009252384417531
+      }
+    },
+    "label_share": {
+      "PROMOTED": 0.8399,
+      "REVIEW": 0.0925,
+      "REPEAT": 0.0676
+    },
+    "n": 281
+  },
+  "random_state": 42,
+  "score_semantics": "SVC has no predict_proba: scores = softmax(decision_function). NOT calibrated probabilities.",
+  "training_database": "student_promotion_lo2_lab",
+  "training_data_fingerprint": "rebuilt_from_raw_tables",
+  "feature_schema": [
+    "programme",
+    "level",
+    "semester_1_avg",
+    "semester_2_avg",
+    "registered_modules",
+    "passed_modules",
+    "failed_modules",
+    "registered_credits",
+    "earned_credits",
+    "attendance",
+    "core_modules_failed",
+    "reassessment_modules",
+    "previous_repeats"
+  ],
+  "engineered_features": [
+    "pass_rate",
+    "failed_rate",
+    "credit_completion_rate",
+    "credit_deficit",
+    "semester_mean",
+    "semester_change",
+    "semester_decline_flag",
+    "semester_gap_abs",
+    "low_attendance_flag",
+    "core_failure_flag",
+    "reassessment_rate",
+    "previous_repeat_flag"
+  ],
+  "labels": [
+    "PROMOTED",
+    "REPEAT",
+    "REVIEW"
+  ],
+  "sklearn_version": "1.8.0",
+  "python_version": "3.13.15",
+  "export_date": "2026-12-16",
+  "artifact_sha256": "9a9eb13dedc51c711d2093076049a81f46f383bf6b7888e264135d0c9b597edc",
+  "working_thresholds": {
+    "pass_mark": 50.0,
+    "low_attendance": 75.0
+  },
+  "disclaimer": "Advisory output trained on SYNTHETIC historical labels; scores are not calibrated probabilities and are not institutional decisions."
+}

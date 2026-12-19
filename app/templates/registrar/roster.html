@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Registration Rosters{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Registration Rosters
+  </h1>
+</div>
+
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div>
+        <label for="module">Select Module</label>
+        <select id="module" name="module">
+          {% for x in mods %}
+            <option value="{{ x.id }}" {% if sel and sel.id == x.id %}selected{% endif %}>
+              {{ x.code }} &ndash; {{ x.title }} (L{{ x.level }}, {{ x.dept }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="d-flex align-center pt-label">
+        <button class="btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Show Roster
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if sel %}
+<div class="card">
+  <div class="card-title">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    {{ sel.code }} &ndash; {{ sel.title }}
+  </div>
+  <p class="muted">Lecturer: <strong>{{ sel.lecturer }}</strong> &middot; {{ sel.credits }} credits</p>
+  <div class="notice">Marks are shown only once HoD-forwarded.</div>
+  <table>
+    <thead>
+      <tr><th>Student</th><th>Programme</th><th>Registered</th><th>Marks Status</th><th>CAT /40</th><th>SA /60</th><th>Final /100</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="fw-semi">{{ r.student_code }}</td>
+        <td>{{ r.programme }}</td>
+        <td class="muted nowrap fs-sm">{{ r.registered_at }}</td>
+        <td>{{ mac.badge(r.status or 'NOT ENTERED') }}</td>
+        <td>{{ r.cat_mark if r.status == 'FORWARDED' else '&mdash;' }}</td>
+        <td>{{ r.sa_mark if r.status == 'FORWARDED' else '&mdash;' }}</td>
+        <td class="fw-semi">{{ r.final_mark if r.status == 'FORWARDED' else '&mdash;' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

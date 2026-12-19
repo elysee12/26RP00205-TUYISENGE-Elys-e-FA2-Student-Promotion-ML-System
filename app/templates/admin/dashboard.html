@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as mac %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+{% if not model_ok %}
+<div class="flash error">ML model is not loaded — predictions are blocked. See the <a href="{{ url_for('admin.model_status') }}">Model page</a>.</div>
+{% endif %}
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="c-brand"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Administrator Dashboard
+  </h1>
+  <div class="page-actions">
+    <a class="btn secondary" href="{{ url_for('admin.users') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Manage Users
+    </a>
+    <a class="btn" href="{{ url_for('workflow.predictions') }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Predictions
+    </a>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="stat">
+    <div class="stat-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    </div>
+    <b>{{ stats.users }}</b><span>Total Users</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <b>{{ stats.forwarded }}</b><span>Forwarded Marks</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon warn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <b>{{ stats.awaiting_approval }}</b><span>Awaiting Your Approval</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon ok">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <b>{{ stats.published }}</b><span>Published Decisions</span>
+  </div>
+  <div class="stat">
+    <div class="stat-icon err">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <b>{{ stats.stale }}</b><span>Stale Predictions</span>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Users by Role
+    </div>
+    <table>
+      <thead><tr><th>Role</th><th>Accounts</th><th>Active</th></tr></thead>
+      <tbody>
+        {% for r in by_role %}
+        <tr>
+          <td>{{ mac.badge(r.role) }}</td>
+          <td>{{ r.n }}</td>
+          <td class="{% if r.active == r.n %}c-ok{% else %}c-warn{% endif %} fw-semi">{{ r.active }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Recent Activity
+      <a href="{{ url_for('admin.audit_logs') }}" class="btn secondary sm">View all</a>
+    </div>
+    <table>
+      <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for a in recent %}
+        <tr>
+          <td class="muted nowrap fs-sm">{{ a.created_at }}</td>
+          <td>{{ a.username }} {% if a.role %}{{ mac.badge(a.role) }}{% endif %}</td>
+          <td><code>{{ a.action }}</code></td>
+          <td class="muted">{{ a.detail[:60] }}{% if a.detail|length > 60 %}…{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

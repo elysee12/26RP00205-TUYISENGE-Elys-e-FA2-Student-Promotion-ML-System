@@ -1,0 +1,28 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(s) %}<span class="badge b-{{ s|replace(' ','_') }}">{{ s }}</span>{% endmacro %}
+
+{% macro pager(page) %}
+<div class="pager" role="navigation" aria-label="Pagination">
+  {% if page.page > 1 %}
+    <a class="btn secondary sm" href="{{ page_url(page.page - 1) }}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Prev
+    </a>
+  {% endif %}
+  <span>Page {{ page.page }} of {{ page.pages }} &nbsp;·&nbsp; {{ page.total }} record(s)</span>
+  {% if page.page < page.pages %}
+    <a class="btn secondary sm" href="{{ page_url(page.page + 1) }}">
+      Next
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro stat(label, value, icon='') %}
+<div class="stat">
+  <b>{{ value }}</b>
+  <span>{{ label }}</span>
+</div>
+{% endmacro %}
